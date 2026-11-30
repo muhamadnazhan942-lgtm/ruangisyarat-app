@@ -1,0 +1,6 @@
+scripts/output/
+artifact/
+__pycache__/
+*.pyc
+.env
+.env.local

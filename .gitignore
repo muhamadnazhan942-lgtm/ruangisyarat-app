@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+Thumbs.db:encryptable
+desktop.ini
+backend/artifact/
+backend/__pycache__/
+backend/scripts/output/
