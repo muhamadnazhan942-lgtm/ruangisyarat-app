@@ -12,7 +12,7 @@ type Props = {
 const nav = [
   { href: "/admin", label: "Beranda", exact: true },
   { href: "/admin/materi", label: "Materi" },
-  { href: "/admin/pengguna", label: "Informasi User" },
+  { href: "/admin/pengguna", label: "Pengguna" },
   { href: "/admin/laporan", label: "Laporan" },
   { href: "/admin/audit", label: "Jejak Audit" },
 ];

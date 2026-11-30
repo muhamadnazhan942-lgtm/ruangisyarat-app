@@ -37,10 +37,7 @@ export default async function KuisPage() {
             <h2>Sesi kuis</h2>
             <p>Huruf dipilih acak dari materi terbit.</p>
           </div>
-          <div className="row g12">
-            <a className="btn ghost" href="/latihan">Kembali ke latihan</a>
-            <span className="aside-note">Tahap M4 · penilaian otomatis</span>
-          </div>
+          <a className="btn ghost" href="/latihan">Kembali ke latihan</a>
         </div>
 
         <QuizTrainer />

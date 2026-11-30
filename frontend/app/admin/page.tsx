@@ -19,9 +19,9 @@ export default async function AdminHome() {
 
       <section className="admin-kpis">
         <div>
-          <span className="kpi-label">Peserta terdaftar</span>
+          <span className="kpi-label">Akun terdaftar</span>
           <b className="kpi-value">{data.users}</b>
-          <span className="kpi-note">{data.activeLast7} aktif dalam 7 hari</span>
+          <span className="kpi-note">{data.activeLast7} aktif 7 hari · {data.guests} tamu anonim</span>
         </div>
         <div>
           <span className="kpi-label">Materi terbit</span>
@@ -47,13 +47,19 @@ export default async function AdminHome() {
             <span className="admin-chip">7 hari terakhir</span>
           </div>
 
-          <div className="admin-bars" role="img" aria-label={`Percobaan kuis per hari: ${data.week.map((d) => `${d.label} ${d.count}`).join(", ")}`}>
+          <div className="admin-chart" role="img" aria-label={`Percobaan kuis per hari: ${data.week.map((d) => `${d.label} ${d.count}`).join(", ")}`}>
             {data.week.map((day) => (
-              <div className="admin-bar-col" key={day.label}>
-                <div className="admin-bar-track">
-                  <i style={{ height: day.count === 0 ? "0%" : `${Math.round((day.count / peak) * 100)}%` }} />
+              <div className="admin-chart-col" key={day.label}>
+                <div className="admin-chart-plot">
+                  <i
+                    className="admin-chart-bar"
+                    data-zero={day.count === 0 || undefined}
+                    style={{ height: day.count === 0 ? undefined : `max(6px, ${Math.round((day.count / peak) * 100)}%)` }}
+                  >
+                    {day.count > 0 && <b>{day.count}</b>}
+                  </i>
                 </div>
-                <span>{day.label}</span>
+                <span className="admin-chart-day">{day.label}</span>
               </div>
             ))}
           </div>

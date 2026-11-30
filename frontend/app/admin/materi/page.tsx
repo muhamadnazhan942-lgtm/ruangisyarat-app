@@ -28,32 +28,33 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
   const rows = (data ?? []) as unknown as Material[];
 
   return (
+    <>
+      <div className="admin-page-head">
+        <h1>Materi</h1>
+        <p className="admin-sub">Terbitkan atau arsipkan materi. Materi berstatus terbit langsung muncul di katalog pengguna.</p>
+      </div>
 
-      <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin</p>
-            <h1>Materi</h1>
-            <p>Terbitkan atau arsipkan materi. Materi berstatus terbit langsung muncul di katalog pengguna.</p>
-          </div>
-        </section>
+      {message && <p className="banner">{message}</p>}
+      {ok && <p className="banner">{ok}</p>}
+      {error && <p className="banner">Gagal memuat materi: {error.message}</p>}
 
-        <div className="section-head">
-          <div>
-            <h2>{rows.length} materi</h2>
-            <p>Perubahan status tersimpan ke tabel `materials`.</p>
-          </div>
+      <section className="admin-card">
+        <div className="admin-card-head">
+          <h2>{rows.length} materi</h2>
           <a className="btn" href="/admin/materi/baru">Materi baru</a>
         </div>
 
-        {message && <p className="banner">{message}</p>}
-        {ok && <p className="detail-status" style={{ marginBottom: 14 }}>{ok}</p>}
-        {error && <p className="banner">Gagal memuat materi: {error.message}</p>}
-
-        <article className="tile" style={{ padding: 0, overflow: "auto" }}>
-          <table className="table">
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <thead>
-              <tr><th>Judul</th><th>Kategori</th><th>Level</th><th>Simbol</th><th>Status</th><th>Aksi</th></tr>
+              <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Level</th>
+                <th>Simbol</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
@@ -61,7 +62,10 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
                 const next = row.status === "published" ? "archived" : "published";
                 return (
                   <tr key={row.id}>
-                    <td><b>{row.title}</b><div className="tiny muted">/{row.slug}</div></td>
+                    <td>
+                      <b>{row.title}</b>
+                      <div className="tiny muted">/{row.slug}</div>
+                    </td>
                     <td>{row.category}</td>
                     <td>{row.level}</td>
                     <td>{items}</td>
@@ -81,7 +85,10 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
               })}
             </tbody>
           </table>
-        </article>
-      </>
+        </div>
+
+        {rows.length === 0 && <p className="admin-note">Belum ada materi.</p>}
+      </section>
+    </>
   );
 }

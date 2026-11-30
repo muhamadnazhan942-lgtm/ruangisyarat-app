@@ -8,17 +8,14 @@ export default async function NewMaterialPage({ searchParams }: { searchParams: 
   return (
 
       <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin</p>
-            <h1>Materi baru</h1>
-            <p>Materi dibuat sebagai draf. Tambahkan simbol setelah materi tersimpan.</p>
-          </div>
-        </section>
+      <div className="admin-page-head">
+        <h1>Materi baru</h1>
+        <p className="admin-sub">Materi dibuat sebagai draf. Tambahkan simbol setelah materi tersimpan.</p>
+      </div>
 
         {error && <p className="banner">{error}</p>}
 
-        <form action={createMaterial} className="tile" style={{ maxWidth: 640 }}>
+        <form action={createMaterial} className="admin-card" style={{ maxWidth: 640 }}>
           <label className="field" style={{ marginBottom: 14 }}>
             <span className="small" style={{ fontWeight: 600 }}>Judul</span>
             <span className="field-box"><input name="title" required minLength={3} maxLength={120} /></span>

@@ -13,6 +13,7 @@ export type AdminUser = {
 
 export type AdminOverview = {
   users: number;
+  guests: number;
   publishedMaterials: number;
   attempts: number;
   accuracy: number;
@@ -55,8 +56,9 @@ function toJakartaDayLabel(date: Date): string {
 export async function getAdminOverview(): Promise<AdminOverview> {
   const supabase = await createClient();
 
-  const [{ count: users }, { count: publishedMaterials }, { count: exactAttemptCount, data: attempts }] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
+  const [{ count: users }, { count: guests }, { count: publishedMaterials }, { count: exactAttemptCount, data: attempts }] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }).not("email", "is", null),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).is("email", null),
     supabase.from("materials").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("quiz_attempts").select("expected_symbol, passed, created_at", { count: "exact" }).limit(2000),
   ]);
@@ -169,6 +171,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 
   return {
     users: users ?? 0,
+    guests: guests ?? 0,
     publishedMaterials: publishedMaterials ?? 0,
     attempts: totalAttempts,
     accuracy: sampleCount ? Math.round((passed / sampleCount) * 100) : 0,

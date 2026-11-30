@@ -36,19 +36,16 @@ export default async function EditMaterialPage({
   return (
 
       <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin · {material.slug}</p>
-            <h1>{material.title}</h1>
-            <p>Ubah isi materi dan kelola simbolnya. Perubahan langsung memengaruhi katalog pengguna.</p>
-          </div>
-        </section>
+      <div className="admin-page-head">
+        <h1>{material.title}</h1>
+        <p className="admin-sub">/{material.slug} · perubahan langsung memengaruhi katalog pengguna.</p>
+      </div>
 
-        {ok && <p className="detail-status" style={{ marginBottom: 14 }}>{ok}</p>}
+        {ok && <p className="banner">{ok}</p>}
         {error && <p className="banner">{error}</p>}
 
         <div className="admin-grid">
-          <form action={updateMaterial} className="tile">
+          <form action={updateMaterial} className="admin-card">
             <h3>Detail materi</h3>
             <input type="hidden" name="id" value={material.id} />
 
@@ -99,7 +96,7 @@ export default async function EditMaterialPage({
             <button className="btn" type="submit">Simpan perubahan</button>
           </form>
 
-          <div className="tile">
+          <div className="admin-card">
             <h3>Simbol ({rows.length})</h3>
 
             <form action={addItem} className="row g12" style={{ margin: "12px 0 16px", alignItems: "flex-end" }}>
@@ -134,7 +131,7 @@ export default async function EditMaterialPage({
               ))}
             </div>
 
-            {rows.length === 0 && <p className="tile-note">Belum ada simbol. Tambahkan minimal satu agar materi bisa dilatih.</p>}
+            {rows.length === 0 && <p className="admin-note">Belum ada simbol. Tambahkan minimal satu agar materi bisa dilatih.</p>}
           </div>
         </div>
       </>
