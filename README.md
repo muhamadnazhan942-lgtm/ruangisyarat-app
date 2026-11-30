@@ -1,5 +1,16 @@
 # RuangIsyarat
 
+Tugas Kelompok 3 Mata Kuliah Pemrograman Berbasis Website
+
+Nama anggota kelompok :
+Alana Ryan Saputra		10124087
+Ananda Naufal Mukhtar	10124135
+Fakhri Ahmad Rafael		10124431
+M. Nazhan Fadillah		10124920
+Nadia Ilma Kurnia	 	11124019
+Sabrina Alaudina Salmon 	11124262
+
+
 Repositori ini dipisah menjadi dua bagian agar mudah dikelola dan dibagikan ke GitHub.
 
 ```
