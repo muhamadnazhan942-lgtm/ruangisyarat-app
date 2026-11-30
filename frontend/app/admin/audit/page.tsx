@@ -11,6 +11,21 @@ type Entry = {
   created_at: string;
 };
 
+const actionLabel: Record<string, string> = {
+  update_role: "Ubah peran",
+  update_status: "Ubah status",
+  update_material_status: "Ubah status materi",
+  create_material: "Buat materi",
+  update_material: "Ubah materi",
+};
+
+function formatDetail(detail: Record<string, unknown> | null) {
+  if (!detail) return "—";
+  return Object.entries(detail)
+    .map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+    .join(" · ");
+}
+
 export default async function AuditPage() {
   const session = await requireAdmin();
   const supabase = await createClient();
@@ -33,38 +48,52 @@ export default async function AuditPage() {
   }
 
   return (
+    <>
+      <div className="admin-page-head">
+        <h1>Jejak audit</h1>
+        <p className="admin-sub">Lima puluh aksi terakhir yang mengubah data, beserta pelakunya.</p>
+      </div>
 
-      <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin</p>
-            <h1>Jejak audit</h1>
-            <p>Lima puluh aksi terakhir yang mengubah data, beserta pelakunya.</p>
-          </div>
-        </section>
+      {error && <p className="banner">Gagal memuat audit: {error.message}</p>}
 
-        {error && <p className="banner">Gagal memuat audit: {error.message}</p>}
+      <section className="admin-card">
+        <div className="admin-card-head">
+          <h2>Aksi terbaru</h2>
+          <span className="admin-chip">{rows.length} catatan</span>
+        </div>
 
-        <article className="tile" style={{ padding: 0, overflow: "auto" }}>
-          <table className="table">
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <thead>
-              <tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr>
+              <tr>
+                <th>Waktu</th>
+                <th>Pelaku</th>
+                <th>Aksi</th>
+                <th>Entitas</th>
+                <th>Detail</th>
+              </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="muted tiny">{new Date(row.created_at).toLocaleString("id-ID")}</td>
+                  <td className="muted">
+                    {new Date(row.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                  </td>
                   <td>{row.actor_id ? actorNames.get(row.actor_id) ?? row.actor_id.slice(0, 8) : "sistem"}</td>
-                  <td><b>{row.action}</b></td>
-                  <td className="muted tiny">{row.entity}{row.entity_id ? ` · ${row.entity_id.slice(0, 8)}` : ""}</td>
-                  <td className="tiny">{row.detail ? JSON.stringify(row.detail) : "—"}</td>
+                  <td><b>{actionLabel[row.action] ?? row.action}</b></td>
+                  <td className="muted">
+                    {row.entity}
+                    {row.entity_id ? ` · ${row.entity_id.slice(0, 8)}` : ""}
+                  </td>
+                  <td>{formatDetail(row.detail)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </article>
+        </div>
 
-        {rows.length === 0 && <p className="tile-note" style={{ marginTop: 12 }}>Belum ada aksi tercatat.</p>}
-      </>
+        {rows.length === 0 && <p className="admin-note">Belum ada aksi tercatat.</p>}
+      </section>
+    </>
   );
 }

@@ -10,9 +10,14 @@ type Row = {
   status: "active" | "pending" | "inactive";
 };
 
-export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; error?: string }> }) {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; tamu?: string; ok?: string; error?: string }>;
+}) {
   const session = await requireAdmin();
-  const { q = "", ok, error: message } = await searchParams;
+  const { q = "", tamu, ok, error: message } = await searchParams;
+  const showGuests = tamu === "1";
   const supabase = await createClient();
 
   let query = supabase
@@ -22,40 +27,49 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     .limit(100);
 
   if (q.trim()) query = query.or(`full_name.ilike.%${q.trim()}%,email.ilike.%${q.trim()}%`);
+  else if (!showGuests) query = query.not("email", "is", null);
 
-  const { data, error } = await query;
+  const [{ data, error }, { count: guestCount }] = await Promise.all([
+    query,
+    supabase.from("profiles").select("id", { count: "exact", head: true }).is("email", null),
+  ]);
+
   const rows = (data ?? []) as Row[];
+  const toggleHref = showGuests
+    ? `/admin/pengguna${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`
+    : `/admin/pengguna?tamu=1${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ""}`;
 
   return (
+    <>
+      <div className="admin-page-head">
+        <h1>Pengguna</h1>
+        <p className="admin-sub">Ubah peran dan status akun. Perubahan berlaku langsung karena policy RLS memeriksa peran admin.</p>
+      </div>
 
-      <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin</p>
-            <h1>Pengguna</h1>
-            <p>Ubah peran dan status akun. Perubahan berlaku langsung karena policy RLS memeriksa peran admin.</p>
-          </div>
-        </section>
+      {message && <p className="banner">{message}</p>}
+      {ok && <p className="banner">{ok}</p>}
+      {error && <p className="banner">Gagal memuat pengguna: {error.message}</p>}
 
-        <div className="section-head">
-          <div>
-            <h2>{rows.length} akun</h2>
-            <p>Cari berdasarkan nama atau email.</p>
-          </div>
+      <section className="admin-card">
+        <div className="admin-card-head">
+          <h2>{rows.length} akun</h2>
           <form className="u-search" action="/admin/pengguna">
             <span className="tiny">Cari</span>
             <input name="q" defaultValue={q} placeholder="nama atau email" aria-label="Cari pengguna" />
+            {showGuests && <input type="hidden" name="tamu" value="1" />}
           </form>
         </div>
 
-        {message && <p className="banner">{message}</p>}
-        {ok && <p className="detail-status" style={{ marginBottom: 14 }}>{ok}</p>}
-        {error && <p className="banner">Gagal memuat pengguna: {error.message}</p>}
-
-        <article className="tile" style={{ padding: 0, overflow: "auto" }}>
-          <table className="table">
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <thead>
-              <tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th></th></tr>
+              <tr>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Peran</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
@@ -83,14 +97,22 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                       <button className="link" type="submit">Simpan</button>
                     </form>
                   </td>
-                  <td className="tiny"><a className="link" href={`/admin/pengguna/${row.id}`}>Detail</a></td>
+                  <td><a className="link" href={`/admin/pengguna/${row.id}`}>Detail</a></td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </article>
+        </div>
 
-        {rows.length === 0 && <p className="tile-note" style={{ marginTop: 12 }}>Tidak ada akun yang cocok.</p>}
-      </>
+        {rows.length === 0 && <p className="admin-note">Tidak ada akun yang cocok.</p>}
+
+        <p className="admin-note">
+          {showGuests
+            ? `Menampilkan ${guestCount ?? 0} akun tamu. `
+            : `${guestCount ?? 0} akun tamu disembunyikan. `}
+          <a className="link" href={toggleHref}>{showGuests ? "Sembunyikan tamu" : "Tampilkan tamu"}</a>
+        </p>
+      </section>
+    </>
   );
 }

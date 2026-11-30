@@ -36,16 +36,13 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
   return (
 
       <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin · pengguna</p>
-            <h1>{profile.full_name ?? "Tanpa nama"}</h1>
-            <p>{profile.email ?? "Email tidak tersedia"}</p>
-          </div>
-        </section>
+      <div className="admin-page-head">
+        <h1>{profile.full_name ?? "Tanpa nama"}</h1>
+        <p className="admin-sub">{profile.email ?? "Akun tamu · email tidak tersedia"}</p>
+      </div>
 
         <div className="admin-grid">
-          <article className="tile">
+          <article className="admin-card">
             <h3>Aktivitas</h3>
             <div className="meta-list" style={{ marginTop: 8 }}>
               <div className="meta-row"><span>Simbol dikuasai</span><b>{mastered}</b></div>
@@ -56,7 +53,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
             </div>
           </article>
 
-          <article className="tile">
+          <article className="admin-card">
             <h3>Peran dan status</h3>
             <form action={setUserRole} className="row g12" style={{ marginTop: 12 }}>
               <input type="hidden" name="userId" value={profile.id} />
@@ -77,7 +74,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
               <button className="btn ghost-dark" type="submit">Simpan status</button>
             </form>
 
-            <p className="tile-note" style={{ marginTop: 16 }}>
+            <p className="admin-note" style={{ marginTop: 16 }}>
               Menonaktifkan akun membuat halaman admin menolak akses mereka, tetapi riwayat belajar tetap tersimpan.
             </p>
           </article>

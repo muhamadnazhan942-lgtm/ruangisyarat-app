@@ -38,7 +38,6 @@ export default async function LatihanPage() {
             <p>Izin kamera diminta hanya setelah kamu menekan tombol.</p>
           </div>
           <a className="btn" href="/kuis">Coba kuis 10 soal</a>
-          <span className="aside-note">Tahap M3 · latihan per huruf</span>
         </div>
 
         <PracticeTrainer />

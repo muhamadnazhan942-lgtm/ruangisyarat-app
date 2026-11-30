@@ -5,8 +5,9 @@ export default async function AdminReportPage() {
   const session = await requireAdmin();
   const supabase = await createClient();
 
-  const [{ count: userCount }, { count: materialCount }, { data: attempts }] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
+  const [{ count: userCount }, { count: guestCount }, { count: materialCount }, { data: attempts }] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }).not("email", "is", null),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).is("email", null),
     supabase.from("materials").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("quiz_attempts").select("expected_symbol, passed").limit(2000),
   ]);
@@ -29,52 +30,51 @@ export default async function AdminReportPage() {
     .slice(0, 6);
 
   return (
+    <>
+      <div className="admin-page-head">
+        <h1>Laporan</h1>
+        <p className="admin-sub">Angka dihitung langsung dari tabel pengguna, materi, dan percobaan kuis.</p>
+      </div>
 
-      <>
-        <section className="hero hero-compact">
-          <div>
-            <p className="eyebrow">Panel admin</p>
-            <h1>Laporan</h1>
-            <p>Angka di bawah dihitung langsung dari tabel pengguna, materi, dan percobaan kuis.</p>
-          </div>
+      <div className="admin-grid-3">
+        <section className="admin-card">
+          <span className="kpi-label">Pengguna</span>
+          <b className="kpi-value">{userCount ?? 0}</b>
+          <span className="kpi-note">Akun ber-email · {guestCount ?? 0} tamu anonim</span>
+          <a className="btn block" href="/api/admin/reports/export">Unduh CSV pengguna</a>
         </section>
 
-        <div className="card-grid">
-          <article className="tile">
-            <div className="tile-top"><span className="tile-icon" aria-hidden="true">◎</span><span className="tag">Pengguna</span></div>
-            <h3>{userCount ?? 0}</h3>
-            <p>Akun terdaftar.</p>
-            <div className="spacer" />
-            <a className="btn block" href="/api/admin/reports/export">Unduh CSV pengguna</a>
-          </article>
+        <section className="admin-card">
+          <span className="kpi-label">Materi</span>
+          <b className="kpi-value">{materialCount ?? 0}</b>
+          <span className="kpi-note">Berstatus terbit</span>
+          <a className="btn block" href="/admin/materi">Kelola materi</a>
+        </section>
 
-          <article className="tile">
-            <div className="tile-top"><span className="tile-icon" aria-hidden="true">▤</span><span className="tag">Materi</span></div>
-            <h3>{materialCount ?? 0}</h3>
-            <p>Materi berstatus terbit.</p>
-            <div className="spacer" />
-            <a className="btn block" href="/admin/materi">Kelola materi</a>
-          </article>
+        <section className="admin-card">
+          <span className="kpi-label">Kuis</span>
+          <b className="kpi-value">{accuracy}%</b>
+          <span className="kpi-note">{passed} benar dari {total} percobaan</span>
+          <p className="admin-note">Akurasi dihitung dari seluruh pengguna, bukan per sesi.</p>
+        </section>
+      </div>
 
-          <article className="tile">
-            <div className="tile-top"><span className="tile-icon" aria-hidden="true">✓</span><span className="tag">Kuis</span></div>
-            <h3>{accuracy}%</h3>
-            <p>{passed} benar dari {total} percobaan tercatat.</p>
-            <div className="spacer" />
-            <p className="tile-note">Akurasi dihitung dari seluruh pengguna, bukan per sesi.</p>
-          </article>
+      <section className="admin-card">
+        <div className="admin-card-head">
+          <h2>Huruf tersulit</h2>
+          <span className="admin-chip">6 terendah</span>
         </div>
 
-        <div className="section-head">
-          <div>
-            <h2>Huruf tersulit</h2>
-            <p>Enam huruf dengan tingkat kebenaran terendah.</p>
-          </div>
-        </div>
-
-        <article className="tile" style={{ padding: 0, overflow: "auto" }}>
-          <table className="table">
-            <thead><tr><th>Huruf</th><th>Percobaan</th><th>Benar</th><th>Akurasi</th></tr></thead>
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Huruf</th>
+                <th>Percobaan</th>
+                <th>Benar</th>
+                <th>Akurasi</th>
+              </tr>
+            </thead>
             <tbody>
               {hardest.map((row) => (
                 <tr key={row.symbol}>
@@ -86,9 +86,12 @@ export default async function AdminReportPage() {
               ))}
             </tbody>
           </table>
-        </article>
+        </div>
 
-        {hardest.length === 0 && <p className="tile-note" style={{ marginTop: 12 }}>Belum ada percobaan kuis yang tercatat.</p>}
-      </>
+        {hardest.length === 0 && (
+          <p className="admin-note">Belum ada percobaan kuis yang tercatat.</p>
+        )}
+      </section>
+    </>
   );
 }
