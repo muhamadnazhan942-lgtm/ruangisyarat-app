@@ -750,6 +750,43 @@ a { color: inherit; }
   place-items: center;
 }
 
+.camera-readout {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 10px 16px 12px;
+  border-radius: 16px;
+  background: rgba(18, 28, 18, 0.84);
+  border: 1px solid rgba(237, 241, 223, 0.24);
+  color: var(--cream);
+  text-align: right;
+}
+
+.camera-readout-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(237, 241, 223, 0.72);
+}
+
+.camera-readout-letter {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.camera-readout-score {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
 .camera-video {
   width: 100%;
   height: 100%;
@@ -942,6 +979,88 @@ a { color: inherit; }
 
 .choice:hover { border-color: var(--teal); }
 .choice[data-wrong="true"] { border-color: #d4795f; background: #fdeee9; }
+
+/* ---------- pop-up huruf berhasil ---------- */
+
+.practice-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(18, 28, 18, 0.55);
+  animation: practice-modal-fade 160ms ease-out;
+}
+
+.practice-modal-card {
+  width: min(100%, 420px);
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 32px 30px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 30px 60px rgba(15, 25, 15, 0.35);
+  animation: practice-modal-rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.practice-modal-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--canvas-deep);
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.practice-modal-card h2 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.practice-modal-card h2 b {
+  color: var(--canvas-deep);
+  font-size: 28px;
+  padding: 0 2px;
+}
+
+.practice-modal-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.practice-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@keyframes practice-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes practice-modal-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-modal, .practice-modal-card { animation: none; }
+}
 
 @media (max-width: 1180px) {
   .letter-picker { grid-template-columns: repeat(9, minmax(0, 1fr)); }

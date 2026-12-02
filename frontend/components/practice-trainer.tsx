@@ -23,16 +23,16 @@ export function PracticeTrainer() {
   const modelRef = useRef<MlpModel | null>(null);
   const lastTimeRef = useRef(-1);
   const targetRef = useRef<Item | null>(null);
+  const savedRef = useRef(false);
 
   const [items, setItems] = useState<Item[]>([]);
   const [target, setTarget] = useState<Item | null>(null);
   const [mode, setMode] = useState<Mode>("kamera");
   const [cameraState, setCameraState] = useState<CameraState>("idle");
   const [readout, setReadout] = useState<{ label: string; score: number } | null>(null);
-  const [matched, setMatched] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [wrongPick, setWrongPick] = useState<string | null>(null);
+  const [celebrate, setCelebrate] = useState<Item | null>(null);
 
   targetRef.current = target;
 
@@ -92,7 +92,7 @@ export function PracticeTrainer() {
     setCameraState("idle");
     setMode("kamera");
     setTarget(item);
-    setMatched(false);
+    savedRef.current = false;
     setReadout(null);
     setWrongPick(null);
     setNote(null);
@@ -127,9 +127,9 @@ export function PracticeTrainer() {
               const now = performance.now();
               const hold = holdRef.current;
               if (hold?.label !== prediction.label) holdRef.current = { label: prediction.label, since: now };
-              else if (now - hold.since >= HOLD_MS && !matched) {
-                setMatched(true);
-                setNote(`${current.symbol} terbaca stabil. Tandai dikuasai untuk menyimpan progres.`);
+              else if (now - hold.since >= HOLD_MS && !savedRef.current) {
+                savedRef.current = true;
+                void save(current);
               }
             } else {
               holdRef.current = null;
@@ -150,7 +150,7 @@ export function PracticeTrainer() {
 
     setCameraState("requesting");
     setNote(null);
-    setMatched(false);
+    savedRef.current = false;
     try {
       const [loader, model] = await Promise.all([getLandmarker(), loadMlp()]);
       landmarkerRef.current = loader;
@@ -179,7 +179,6 @@ export function PracticeTrainer() {
   }
 
   async function save(item: Item) {
-    setSaving(true);
     try {
       const response = await fetch("/api/progress", {
         method: "POST",
@@ -188,20 +187,15 @@ export function PracticeTrainer() {
       });
       if (!response.ok) throw new Error("Gagal menyimpan progres.");
       setItems((prev) => prev.map((row) => (row.id === item.id ? { ...row, status: "mastered" } : row)));
-      setNote(`${item.symbol} ditandai dikuasai.`);
-      setMatched(false);
+      setNote(null);
       setWrongPick(null);
-      const next = items.find((row) => row.id !== item.id && row.status !== "mastered");
-      if (next) {
-        stopCamera();
-        setCameraState("idle");
-        setTarget(next);
-        setReadout(null);
-      }
+      stopCamera();
+      setCameraState("idle");
+      setCelebrate(item);
     } catch (error) {
       setNote(error instanceof Error ? error.message : "Gagal menyimpan progres.");
-    } finally {
-      setSaving(false);
+      savedRef.current = false;
+      holdRef.current = null;
     }
   }
 
@@ -213,6 +207,24 @@ export function PracticeTrainer() {
       setNote(`Belum tepat. Itu ${symbol}, targetmu ${target.symbol}.`);
     }
   }
+
+  const remaining = items.filter((row) => row.status !== "mastered").length;
+
+  function goToNext() {
+    if (!celebrate) return;
+    const next = items.find((row) => row.id !== celebrate.id && row.status !== "mastered");
+    setCelebrate(null);
+    if (next) chooseTarget(next);
+  }
+
+  useEffect(() => {
+    if (!celebrate) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCelebrate(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [celebrate]);
 
   const letterChoices = useMemo(() => {
     if (!target) return [];
@@ -257,6 +269,14 @@ export function PracticeTrainer() {
       <div className="practice-grid">
         <div className="camera-stage">
           <video ref={videoRef} className="camera-video" playsInline muted aria-label="Pratinjau kamera" />
+
+          {mode === "kamera" && cameraState === "live" && (
+            <div className="camera-readout" aria-hidden="true">
+              <span className="camera-readout-label">Terbaca</span>
+              <span className="camera-readout-letter">{readout?.label ?? "–"}</span>
+              <span className="camera-readout-score">{readout ? `${Math.round(readout.score * 100)}%` : "menunggu"}</span>
+            </div>
+          )}
 
           {mode === "kamera" && cameraState !== "live" && (
             <div className="camera-empty">
@@ -327,33 +347,57 @@ export function PracticeTrainer() {
             </ol>
           )}
 
-          {mode === "kamera" && (
-            <div className="readout">
-              <span className="readout-label">Terbaca</span>
-              <span className="readout-value">{readout?.label ?? "–"}</span>
-              <span className="readout-score">{readout ? `${Math.round(readout.score * 100)}% keyakinan` : "belum ada"}</span>
-            </div>
-          )}
-
           {note && <p className="detail-status">{note}</p>}
 
           <div className="detail-actions">
-            {mode === "kamera" && (
-              <button className="btn" type="button" disabled={saving || !matched} onClick={() => target && save(target)}>
-                {saving ? "Menyimpan…" : "Tandai dikuasai"}
-              </button>
-            )}
             <button className="btn ghost-dark" type="button" onClick={() => setMode(mode === "kamera" ? "tanpa" : "kamera")}>
               {mode === "kamera" ? "Mode tanpa kamera" : "Kembali ke kamera"}
             </button>
             <p className="detail-progress">
               {mode === "kamera"
-                ? "Tombol aktif setelah huruf target terbaca stabil 0,8 detik."
+                ? "Huruf tersimpan otomatis setelah target terbaca stabil 0,8 detik."
                 : "Mode tanpa kamera menilai jawaban pilihan, bukan gerakan tangan."}
             </p>
           </div>
         </aside>
       </div>
+
+      {celebrate && (
+        <div
+          className="practice-modal"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setCelebrate(null);
+          }}
+        >
+          <div className="practice-modal-card" role="dialog" aria-modal="true" aria-labelledby="practice-done-title">
+            <span className="practice-modal-badge" aria-hidden="true">✓</span>
+            <h2 id="practice-done-title">
+              Hebat, kamu berhasil menerapkan huruf <b>{celebrate.symbol}</b>!
+            </h2>
+            <p>
+              {remaining > 0
+                ? `${mastered} dari ${items.length} huruf dikuasai. Lanjut ke huruf berikutnya?`
+                : "Semua huruf sudah dikuasai."}
+            </p>
+            <div className="practice-modal-actions">
+              {remaining > 0 ? (
+                <button className="btn" type="button" autoFocus onClick={goToNext}>
+                  Huruf berikutnya
+                </button>
+              ) : (
+                <button className="btn" type="button" autoFocus onClick={() => setCelebrate(null)}>
+                  Tutup
+                </button>
+              )}
+              {remaining > 0 && (
+                <button className="btn ghost-dark" type="button" onClick={() => setCelebrate(null)}>
+                  Tetap di huruf ini
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
