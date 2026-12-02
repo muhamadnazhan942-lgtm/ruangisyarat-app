@@ -270,14 +270,6 @@ export function PracticeTrainer() {
         <div className="camera-stage">
           <video ref={videoRef} className="camera-video" playsInline muted aria-label="Pratinjau kamera" />
 
-          {mode === "kamera" && cameraState === "live" && (
-            <div className="camera-readout" aria-hidden="true">
-              <span className="camera-readout-label">Terbaca</span>
-              <span className="camera-readout-letter">{readout?.label ?? "–"}</span>
-              <span className="camera-readout-score">{readout ? `${Math.round(readout.score * 100)}%` : "menunggu"}</span>
-            </div>
-          )}
-
           {mode === "kamera" && cameraState !== "live" && (
             <div className="camera-empty">
               <p className="camera-empty-title">{target ? `Latih huruf ${target.symbol}` : "Pilih huruf dulu"}</p>
@@ -303,8 +295,18 @@ export function PracticeTrainer() {
 
           {mode === "kamera" && cameraState === "live" && (
             <div className="camera-topline">
-              <span className="chip-inline" data-kind="xp">Target {target?.symbol}</span>
-              <button className="btn ghost" type="button" onClick={() => { stopCamera(); setCameraState("idle"); }}>
+              <div className="camera-target">
+                <span className="camera-target-letter">{target?.symbol ?? "–"}</span>
+                <span className="camera-target-meta">
+                  <span className="camera-target-caption">terbaca</span>
+                  <span className="camera-target-value">
+                    <b>{readout?.label ?? "–"}</b>
+                    <span className="camera-target-score">{readout ? `${Math.round(readout.score * 100)}%` : "menunggu"}</span>
+                  </span>
+                </span>
+              </div>
+              <button className="camera-stop" type="button" onClick={() => { stopCamera(); setCameraState("idle"); }}>
+                <span className="camera-stop-icon" aria-hidden="true" />
                 Hentikan
               </button>
             </div>
