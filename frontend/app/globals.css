@@ -750,41 +750,58 @@ a { color: inherit; }
   place-items: center;
 }
 
-.camera-readout {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
-  min-width: 96px;
+.camera-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 18px 8px 14px;
+  border-radius: 16px;
+  background: rgba(18, 28, 18, 0.82);
+  border: 1px solid rgba(237, 241, 223, 0.22);
+  color: var(--cream);
+}
+
+.camera-target-letter {
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.camera-target-meta {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  padding: 10px 16px 12px;
-  border-radius: 16px;
-  background: rgba(18, 28, 18, 0.84);
-  border: 1px solid rgba(237, 241, 223, 0.24);
-  color: var(--cream);
-  text-align: right;
+  gap: 1px;
+  padding-left: 13px;
+  border-left: 1px solid rgba(237, 241, 223, 0.24);
+  line-height: 1.15;
 }
 
-.camera-readout-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+.camera-target-caption {
+  font-size: 10px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(237, 241, 223, 0.72);
+  color: rgba(237, 241, 223, 0.64);
 }
 
-.camera-readout-letter {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.05;
-}
-
-.camera-readout-score {
+.camera-target-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
   font-size: 15px;
+}
+
+.camera-target-value b {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.camera-target-score {
+  font-size: 13px;
   font-weight: 600;
   color: var(--gold);
+  font-variant-numeric: tabular-nums;
 }
 
 .camera-video {
@@ -818,10 +835,48 @@ a { color: inherit; }
 .camera-topline {
   position: absolute;
   inset: 14px 14px auto;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.camera-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 18px 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 241, 223, 0.4);
+  background: rgba(18, 28, 18, 0.68);
+  color: var(--cream);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.camera-stop:hover {
+  background: rgba(237, 241, 223, 0.16);
+  border-color: rgba(237, 241, 223, 0.68);
+}
+
+.camera-stop:active { transform: scale(0.97); }
+
+.camera-stop:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.camera-stop-icon {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #e07a5f;
+  box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.2);
 }
 
 .camera-panel {
